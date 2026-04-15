@@ -56,8 +56,8 @@ The experience should feel warm, exhibition-like, and collaborative rather than 
   - photo upload and drawing toggle
 - `app/guestbook/page.tsx`
   - post-it board view
-- `app/guestbook/[id]/page.tsx` or modal route
-  - entry detail view with comment stream
+- `app/guestbook/[id]/page.tsx`
+  - full page entry detail view with comment stream
 
 ### Backend Services
 
@@ -90,7 +90,8 @@ The experience should feel warm, exhibition-like, and collaborative rather than 
 - Create one bucket for guestbook assets, for example `guestbook-assets`.
 - Uploaded photos are stored directly in the bucket.
 - Canvas drawings are exported to an image format such as PNG, converted to `Blob`, and uploaded to the same bucket.
-- Database rows store the public or signed asset URL depending on access policy.
+- Current implementation stores a public URL generated from the bucket path.
+- If a private bucket strategy is adopted later, the detail and wall views should switch to signed URL generation.
 
 ## Realtime Design
 
@@ -113,6 +114,27 @@ The experience should feel warm, exhibition-like, and collaborative rather than 
 - Soft wall or cork-board inspired background
 - Friendly typography and clear call-to-action on the first screen
 - Mobile-first layout with strong desktop presentation
+
+## Current Implementation Snapshot
+
+- Landing page includes:
+  - name input
+  - short message textarea
+  - photo upload mode
+  - drawing canvas mode with pen, color picker, eraser, and clear action
+- Guestbook wall includes:
+  - server-rendered initial fetch
+  - realtime insert subscription for new entries
+  - post-it card styling with deterministic color and rotation variance
+- Entry detail includes:
+  - full-size asset display
+  - comment form
+  - realtime comment insert subscription
+- Supabase setup currently expects:
+  - `NEXT_PUBLIC_SUPABASE_URL`
+  - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+  - `NEXT_PUBLIC_SUPABASE_BUCKET`
+- SQL bootstrap migration lives at `supabase/migrations/0001_initial_guestbook.sql`
 
 ## Key Components
 
@@ -160,6 +182,6 @@ The experience should feel warm, exhibition-like, and collaborative rather than 
 
 ## Open Decisions
 
-- Whether detail view should be a full page, slide-over, or modal
-- Whether assets should be public or served through signed URLs
+- Whether uploaded assets should remain publicly readable or move to signed URLs
 - Whether comments should support avatars or stay text-only
+- Whether image compression or thumbnail generation should be added before upload

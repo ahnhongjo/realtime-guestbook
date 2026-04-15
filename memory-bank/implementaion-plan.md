@@ -6,66 +6,66 @@ Deliver a usable first version of a realtime digital guestbook where people can 
 
 ## Phase 1: Project Foundation
 
-- Initialize or confirm Next.js + TypeScript project structure
-- Install and configure Tailwind CSS
-- Add Supabase client setup for browser and server usage
-- Add environment variable templates
-- Define shared type shapes for entries and comments
-- Create `memory-bank/` documentation workflow in the repo
+- [x] Initialize Next.js + TypeScript project structure
+- [x] Install and configure Tailwind CSS
+- [x] Add Supabase client setup for browser and server usage
+- [x] Add environment variable templates
+- [x] Define shared type shapes for entries and comments
+- [x] Create `memory-bank/` documentation workflow in the repo
 
 ## Phase 2: Backend Setup
 
-- Create `guestbook_entries` table
-- Create `comments` table
-- Add foreign key and useful indexes
-- Configure Supabase Storage bucket for images and drawings
-- Enable Realtime on relevant tables
-- Add Row Level Security policies for public read/write behavior
+- [x] Create `guestbook_entries` table
+- [x] Create `comments` table
+- [x] Add foreign key and useful indexes
+- [ ] Configure Supabase Storage bucket for images and drawings
+- [ ] Enable Realtime on relevant tables
+- [x] Add Row Level Security policies for public read/write behavior
 
 ## Phase 3: Entry Creation Screen
 
-- Build landing page form
-- Add name and short message inputs
-- Add mode switch between photo upload and drawing canvas
-- Implement canvas drawing with:
+- [x] Build landing page form
+- [x] Add name and short message inputs
+- [x] Add mode switch between photo upload and drawing canvas
+- [x] Implement canvas drawing with:
   - pen
   - color picker
   - erase
   - clear all
-- Upload selected asset to Supabase Storage
-- Insert guestbook row into database
-- Redirect to wall page after success
+- [x] Upload selected asset to Supabase Storage
+- [x] Insert guestbook row into database
+- [x] Redirect to detail page after success
 
 ## Phase 4: Guestbook Wall
 
-- Build post-it board layout
-- Fetch initial entries ordered by newest first
-- Render cards with:
+- [x] Build post-it board layout
+- [x] Fetch initial entries ordered by newest first
+- [x] Render cards with:
   - name
   - message
   - thumbnail
-- Add slight visual rotation and varied note colors
-- Subscribe to realtime entry inserts
-- Update wall state without refresh
+- [x] Add slight visual rotation and varied note colors
+- [x] Subscribe to realtime entry inserts
+- [x] Update wall state without refresh
 
 ## Phase 5: Entry Detail and Live Comments
 
-- Build detail page or modal for a single entry
-- Fetch entry record and existing comments
-- Render full image and message
-- Build comment form
-- Insert comments into database
-- Subscribe to realtime comments for the selected entry
-- Show new comments instantly without refresh
+- [x] Build detail page for a single entry
+- [x] Fetch entry record and existing comments
+- [x] Render full image and message
+- [x] Build comment form
+- [x] Insert comments into database
+- [x] Subscribe to realtime comments for the selected entry
+- [x] Show new comments instantly without refresh
 
 ## Phase 6: Polish and Hardening
 
-- Add loading and error states
-- Add empty states
-- Improve accessibility for forms and dialogs
-- Optimize uploaded image sizing where needed
-- Verify mobile responsiveness
-- Clean up subscription lifecycle handling
+- [x] Add loading and error states
+- [x] Add empty states
+- [ ] Improve accessibility for forms and dialogs
+- [ ] Optimize uploaded image sizing where needed
+- [x] Verify mobile responsiveness
+- [x] Clean up subscription lifecycle handling
 
 ## Suggested File Structure
 
@@ -88,23 +88,23 @@ Deliver a usable first version of a realtime digital guestbook where people can 
 
 ### Milestone 1
 
-Entry form works locally with image upload or drawing export.
+Completed in code. Entry form works with image upload or drawing export once Supabase env and bucket are configured.
 
 ### Milestone 2
 
-Guestbook wall renders saved entries in post-it format.
+Completed in code. Guestbook wall renders saved entries in post-it format.
 
 ### Milestone 3
 
-Realtime entry creation updates the wall with no refresh.
+Completed in code. Realtime entry creation updates the wall with no refresh when table replication is enabled in Supabase.
 
 ### Milestone 4
 
-Detail view supports live comments with no refresh.
+Completed in code. Detail view supports live comments with no refresh when comments table replication is enabled in Supabase.
 
 ### Milestone 5
 
-App is visually polished and ready for deployment review.
+Partially complete. Core UX is in place; remaining work is Supabase dashboard setup, accessibility review, and upload optimization.
 
 ## Acceptance Criteria
 
@@ -121,6 +121,7 @@ App is visually polished and ready for deployment review.
 - Realtime subscriptions can duplicate updates if cleanup is missed.
 - Public write access requires deliberate validation and RLS policy review.
 - Large uploaded files may hurt responsiveness without compression or limits.
+- Next.js build succeeds locally, but production readiness still depends on correct `.env.local`, storage bucket creation, and Realtime enablement in Supabase.
 
 ## Documentation Maintenance Rule
 

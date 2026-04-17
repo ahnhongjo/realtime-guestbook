@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { GuestbookEntryForm } from "@/components/guestbook-entry-form";
+import { getViewerContext } from "@/lib/auth";
 import { isSupabaseConfigured } from "@/lib/supabase/shared";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const { profile, user } = await getViewerContext();
+
   return (
     <main className="relative overflow-hidden">
       <div className="absolute inset-0 bg-cork opacity-70" />
@@ -39,7 +42,10 @@ export default function HomePage() {
         ) : null}
 
         <section className="mt-8">
-          <GuestbookEntryForm />
+          <GuestbookEntryForm
+            initialName={profile?.display_name ?? ""}
+            isAuthenticated={Boolean(user)}
+          />
         </section>
       </div>
     </main>

@@ -8,9 +8,16 @@ import { formatTime } from "@/lib/utils";
 type EntryDetailViewProps = {
   entry: GuestbookEntry;
   comments: Comment[];
+  isAuthenticated: boolean;
+  initialCommentAuthorName: string;
 };
 
-export function EntryDetailView({ entry, comments }: EntryDetailViewProps) {
+export function EntryDetailView({
+  comments,
+  entry,
+  initialCommentAuthorName,
+  isAuthenticated,
+}: EntryDetailViewProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
       <Link
@@ -43,7 +50,11 @@ export function EntryDetailView({ entry, comments }: EntryDetailViewProps) {
             <h1 className="font-display text-3xl text-ink">{entry.name}</h1>
             <p className="mt-4 text-base leading-8 text-ink">{entry.message}</p>
           </div>
-          <CommentForm entryId={entry.id} />
+          <CommentForm
+            entryId={entry.id}
+            initialAuthorName={initialCommentAuthorName}
+            isAuthenticated={isAuthenticated}
+          />
           <CommentList entryId={entry.id} initialComments={comments} />
         </section>
       </div>

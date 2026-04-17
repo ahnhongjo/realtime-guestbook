@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useMemo, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Upload, WandSparkles } from "lucide-react";
 import { DrawingCanvas } from "@/components/drawing-canvas";
@@ -9,10 +10,18 @@ import { createClient } from "@/lib/supabase/client";
 import { SUPABASE_BUCKET } from "@/lib/supabase/shared";
 import { AssetType } from "@/lib/types";
 
-export function GuestbookEntryForm() {
+type GuestbookEntryFormProps = {
+  initialName: string;
+  isAuthenticated: boolean;
+};
+
+export function GuestbookEntryForm({
+  initialName,
+  isAuthenticated,
+}: GuestbookEntryFormProps) {
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const [message, setMessage] = useState("");
   const [assetType, setAssetType] = useState<AssetType>("photo");
   const [file, setFile] = useState<File | null>(null);
@@ -20,13 +29,13 @@ export function GuestbookEntryForm() {
   const [feedback, setFeedback] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const uploadAsset = async () => {
+  const uploadAsset = async (userId: string) => {
     if (!supabase) {
       throw new Error("Supabase is not configured.");
     }
 
     const extension = assetType === "photo" ? file?.name.split(".").pop() || "jpg" : "png";
-    const path = `${assetType}/${crypto.randomUUID()}.${extension}`;
+    const path = `users/${userId}/${crypto.randomUUID()}.${extension}`;
     const source = assetType === "photo" ? file : drawingBlob;
 
     if (!source) {
@@ -48,7 +57,10 @@ export function GuestbookEntryForm() {
       data: { publicUrl },
     } = supabase.storage.from(SUPABASE_BUCKET).getPublicUrl(path);
 
-    return publicUrl;
+    return {
+      assetUrl: publicUrl,
+      path,
+    };
   };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -56,6 +68,11 @@ export function GuestbookEntryForm() {
 
     if (!supabase) {
       setFeedback("`.env.local`에 Supabase 환경 변수를 먼저 설정해 주세요.");
+      return;
+    }
+
+    if (!isAuthenticated) {
+      setFeedback("카드를 남기려면 먼저 로그인해 주세요.");
       return;
     }
 
@@ -78,14 +95,24 @@ export function GuestbookEntryForm() {
     setFeedback(null);
 
     try {
-      const assetUrl = await uploadAsset();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+
+      if (!user) {
+        throw new Error("Authentication is required.");
+      }
+
+      const { assetUrl, path } = await uploadAsset(user.id);
       const { data, error } = await supabase
         .from("guestbook_entries")
         .insert({
+          user_id: user.id,
           name: name.trim(),
           message: message.trim(),
           asset_type: assetType,
           asset_url: assetUrl,
+          storage_path: path,
         })
         .select("id")
         .single();
@@ -124,17 +151,28 @@ export function GuestbookEntryForm() {
           <div className="space-y-4">
             <input
               className="w-full rounded-2xl border border-black/10 bg-white px-4 py-3 text-sm text-ink outline-none transition focus:border-ink"
+              disabled={!isAuthenticated}
               placeholder="이름 또는 닉네임"
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
             <textarea
               className="min-h-[160px] w-full rounded-3xl border border-black/10 bg-white px-4 py-4 text-sm leading-7 text-ink outline-none transition focus:border-ink"
+              disabled={!isAuthenticated}
               placeholder="짧은 인사, 응원, 전시 감상처럼 자유롭게 적어주세요"
               value={message}
               onChange={(event) => setMessage(event.target.value)}
             />
           </div>
+          {!isAuthenticated ? (
+            <div className="rounded-3xl border border-amber-900/10 bg-[#fff3d8] px-4 py-4 text-sm leading-7 text-[#6d5327]">
+              새 카드를 남기려면 먼저 로그인해 주세요.
+              {" "}
+              <Link className="font-semibold underline underline-offset-4" href="/auth">
+                인증 페이지로 이동
+              </Link>
+            </div>
+          ) : null}
           <div className="flex flex-wrap gap-3">
             <button
               className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition ${
@@ -142,6 +180,7 @@ export function GuestbookEntryForm() {
                   ? "bg-ink text-white"
                   : "bg-white text-ink"
               }`}
+              disabled={!isAuthenticated}
               type="button"
               onClick={() => setAssetType("photo")}
             >
@@ -154,6 +193,7 @@ export function GuestbookEntryForm() {
                   ? "bg-ink text-white"
                   : "bg-white text-ink"
               }`}
+              disabled={!isAuthenticated}
               type="button"
               onClick={() => setAssetType("drawing")}
             >
@@ -163,7 +203,7 @@ export function GuestbookEntryForm() {
           </div>
           <button
             className="w-full rounded-full bg-ink px-5 py-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:bg-ink/45"
-            disabled={isSubmitting}
+            disabled={isSubmitting || !isAuthenticated}
             type="submit"
           >
             {isSubmitting ? "저장 중..." : "방명록 카드 만들기"}
@@ -171,10 +211,16 @@ export function GuestbookEntryForm() {
           {feedback ? <p className="text-sm text-red-700">{feedback}</p> : null}
         </div>
         <div>
-          {assetType === "photo" ? (
-            <PhotoUploadField file={file} onFileSelect={setFile} />
+          {isAuthenticated ? (
+            assetType === "photo" ? (
+              <PhotoUploadField file={file} onFileSelect={setFile} />
+            ) : (
+              <DrawingCanvas onExportReady={setDrawingBlob} />
+            )
           ) : (
-            <DrawingCanvas onExportReady={setDrawingBlob} />
+            <div className="flex h-full min-h-[360px] items-center justify-center rounded-[36px] border border-dashed border-black/15 bg-white/60 p-8 text-center text-sm leading-7 text-black/60">
+              로그인하면 사진 업로드와 드로잉 캔버스를 사용할 수 있어요.
+            </div>
           )}
         </div>
       </div>

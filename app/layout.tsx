@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -6,14 +7,17 @@ export const metadata: Metadata = {
   description: "A warm, realtime digital guestbook built with Next.js and Supabase.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
     <html lang="ko">
-      <body>{children}</body>
+      <body className="bg-[#fbf6ec] text-ink">
+        <SiteHeader />
+        {children}
+      </body>
     </html>
   );
 }

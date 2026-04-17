@@ -20,9 +20,13 @@ export async function createClient() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet: CookieSetter) {
-        cookiesToSet.forEach((cookie: CookieToSet) => {
-          cookieStore.set(cookie.name, cookie.value, cookie.options);
-        });
+        try {
+          cookiesToSet.forEach((cookie: CookieToSet) => {
+            cookieStore.set(cookie.name, cookie.value, cookie.options);
+          });
+        } catch {
+          // Server components cannot always write cookies directly.
+        }
       },
     },
   });

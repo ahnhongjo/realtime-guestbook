@@ -67,6 +67,48 @@ Deliver a usable first version of a realtime digital guestbook where people can 
 - [x] Verify mobile responsiveness
 - [x] Clean up subscription lifecycle handling
 
+## Phase 7: Authentication Foundation
+
+- [x] Enable Supabase Auth in the app and confirm SSR session handling
+- [x] Add sign in, sign up, and sign out UX
+- [x] Add `profiles` table linked to `auth.users`
+- [x] Add profile bootstrap or first-login initialization
+- [x] Surface current user/session state in the app shell
+
+## Phase 8: Ownership Model Migration
+
+- [x] Add nullable `user_id` to `guestbook_entries`
+- [x] Add nullable `user_id` to `comments`
+- [x] Add `storage_path` to `guestbook_entries`
+- [x] Backfill `storage_path` for existing assets where possible
+- [x] Update TypeScript types and query helpers for ownership-aware records
+- [x] Preserve legacy rows as readable during rollout
+
+## Phase 9: Authenticated Write Flows
+
+- [x] Require authentication before creating a guestbook entry
+- [x] Require authentication before writing a comment
+- [x] Replace manual name entry on writes with authenticated profile defaults where appropriate
+- [ ] Move write operations behind server-validated actions or route handlers
+- [x] Store owner id and storage path for all newly created rows
+
+## Phase 10: Authorization Hardening
+
+- [x] Replace public insert RLS policies with owner-bound authenticated policies
+- [x] Add update/delete owner policies for future editing and moderation work
+- [ ] Move storage from public URL assumptions to private bucket access
+- [ ] Generate signed URLs for wall/detail rendering
+- [ ] Verify Realtime behavior still works correctly with authenticated sessions and RLS
+
+## Phase 11: Legacy Cleanup
+
+- [ ] Decide whether `name` and `author_name` remain snapshot columns
+- [ ] Make `guestbook_entries.user_id` non-null after backfill completion
+- [ ] Make `comments.user_id` non-null after backfill completion
+- [ ] Make `guestbook_entries.storage_path` non-null after backfill completion
+- [ ] Remove obsolete public storage code paths
+- [ ] Update docs and environment setup notes for the new auth-required flow
+
 ## Suggested File Structure
 
 - `app/page.tsx`
@@ -106,6 +148,10 @@ Completed in code. Detail view supports live comments with no refresh when comme
 
 Partially complete. Core UX is in place; remaining work is Supabase dashboard setup, accessibility review, and upload optimization.
 
+### Milestone 6
+
+Completed in code. Authenticated users can sign up, sign in, and create owner-linked entries/comments with SSR-aware Supabase sessions and owner-bound RLS policies.
+
 ## Acceptance Criteria
 
 - Users can submit an entry with a photo or drawing.
@@ -122,6 +168,9 @@ Partially complete. Core UX is in place; remaining work is Supabase dashboard se
 - Public write access requires deliberate validation and RLS policy review.
 - Large uploaded files may hurt responsiveness without compression or limits.
 - Next.js build succeeds locally, but production readiness still depends on correct `.env.local`, storage bucket creation, and Realtime enablement in Supabase.
+- Introducing auth changes RLS behavior for both direct queries and Realtime subscriptions, so rollout should keep read policies stable until authenticated writes are fully live.
+- Existing rows have no owner information, so strict non-null ownership constraints must be delayed until legacy handling and backfill strategy are settled.
+- Public asset URLs bypass database authorization, so storage migration must be coordinated with UI read-path changes.
 
 ## Documentation Maintenance Rule
 

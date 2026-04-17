@@ -1,6 +1,6 @@
 import Link from "next/link";
+import { signOutAction } from "@/app/auth/actions";
 import { getViewerContext } from "@/lib/auth";
-import { SignOutButton } from "@/components/sign-out-button";
 
 export async function SiteHeader() {
   const { profile, user } = await getViewerContext();
@@ -23,7 +23,14 @@ export async function SiteHeader() {
               <div className="hidden rounded-full bg-white px-4 py-2 text-sm text-black/65 sm:block">
                 {profile?.display_name ?? user.email ?? "로그인 사용자"}
               </div>
-              <SignOutButton />
+              <form action={signOutAction}>
+                <button
+                  className="rounded-full border border-black/10 bg-white px-4 py-2 text-sm font-semibold text-ink transition hover:bg-black hover:text-white"
+                  type="submit"
+                >
+                  로그아웃
+                </button>
+              </form>
             </>
           ) : (
             <Link

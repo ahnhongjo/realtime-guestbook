@@ -59,6 +59,10 @@ export function AuthForm() {
       email: email.trim(),
       password,
       options: {
+        emailRedirectTo:
+          typeof window !== "undefined"
+            ? `${window.location.origin}/auth/confirm`
+            : undefined,
         data: {
           display_name: displayName.trim(),
         },
@@ -66,7 +70,7 @@ export function AuthForm() {
     });
 
     if (error) {
-      setFeedback("회원가입에 실패했어요. 잠시 후 다시 시도해 주세요.");
+      setFeedback(error.message || "회원가입에 실패했어요. 잠시 후 다시 시도해 주세요.");
       setIsSubmitting(false);
       return;
     }
